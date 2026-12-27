@@ -1,39 +1,41 @@
-import os
 import logging
-from telegram import Update, InlineKeyboardButton, InlineKeyboardMarkup
-from telegram.ext import ApplicationBuilder, CommandHandler, ContextTypes
+import os
+from telegram import InlineKeyboardButton, InlineKeyboardMarkup, Update
+from telegram.ext import Application, CommandHandler, ContextTypes
 
 logging.basicConfig(
     format="%(asctime)s - %(name)s - %(levelname)s - %(message)s",
-    level=logging.INFO
+    level=logging.INFO,
 )
+logger = logging.getLogger(__name__)
 
-BOT_TOKEN = os.environ.get("BOT_TOKEN")
 CHANNEL_URL = "https://t.me/peptidestore_e"
 
-if not BOT_TOKEN:
-    raise RuntimeError("BOT_TOKEN environment variable is missing")
+
+async def start(update: Update, context: ContextTypes.DEFAULT_TYPE) -> None:
+  if not update.message:
+    return
+
+  keyboard = [[InlineKeyboardButton("👉 Join Channel", url=CHANNEL_URL)]]
+  reply_markup = InlineKeyboardMarkup(keyboard)
+
+  await update.message.reply_text(
+      "Welcome! Tap the button below to go straight to the channel:",
+      reply_markup=reply_markup,
+  )
 
 
-async def start(update: Update, context: ContextTypes.DEFAULT_TYPE):
-    user = update.effective_user
-    keyboard = [
-        [InlineKeyboardButton("📢 进入频道", url=CHANNEL_URL)]
-    ]
-    reply_markup = InlineKeyboardMarkup(keyboard)
+def main() -> None:
+  token = os.getenv("BOT_TOKEN")
+  if not token:
+    raise ValueError("BOT_TOKEN environment variable is missing.")
 
-    await update.message.reply_text(
-        f"你好 {user.first_name}！\n\n"
-        "点击下方按钮进入我们的频道：",
-        reply_markup=reply_markup
-    )
+  application = Application.builder().token(token).build()
+  application.add_handler(CommandHandler("start", start))
 
-
-def main():
-    app = ApplicationBuilder().token(BOT_TOKEN).build()
-    app.add_handler(CommandHandler("start", start))
-    app.run_polling()
+  logger.info("Bot @Pept_67bot started successfully.")
+  application.run_polling(drop_pending_updates=True)
 
 
 if __name__ == "__main__":
-    main()
+  main()
